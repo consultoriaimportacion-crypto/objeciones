@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Entrenador de Objeciones CDI - Círculo de Importadores. Biblioteca y roleplay de objeciones de venta para el equipo comercial.">
+  <title>Entrenador de Objeciones · CDI</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{background:#EBEDF0}
+    @media (prefers-color-scheme:dark){html,body{background:#101217}}
+    :root[data-theme="light"]{background:#EBEDF0}
+    :root[data-theme="dark"]{background:#101217}
+  </style>
+</head>
+<body>
+<style>
+  :root{
+    --bg:#EBEDF0; --panel:#FFFFFF; --panel-2:#F5F6F8; --line:#DCE0E6;
+    --ink:#1A1D23; --ink-2:#565D67; --ink-3:#8A919C;
+    --accent:#B9812A; --accent-ink:#2A1D06; --accent-soft:#F0E2C4;
+    --coach:#2C8A82;
+    --c-dinero:#2E8F5B; --c-confianza:#3B72C4; --c-tecnica:#3E8698;
+    --c-tiempo:#B3781E; --c-programa:#6F4EC0; --c-agencia:#BF4B72;
+    --c-competencia:#BC6626; --c-socio:#2A8A82;
+    --shadow:0 1px 2px rgba(20,22,28,.05), 0 6px 22px rgba(20,22,28,.06);
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#101217; --panel:#191C22; --panel-2:#20242C; --line:#2A2F39;
+      --ink:#ECEEF2; --ink-2:#A4ABB6; --ink-3:#6F7683;
+      --accent:#E6B45C; --accent-ink:#2A1D06; --accent-soft:#3A2F16;
+      --coach:#54C6BB;
+      --c-dinero:#5FD79C; --c-confianza:#7FB0FF; --c-tecnica:#6FC6DA;
+      --c-tiempo:#E7B45C; --c-programa:#B79BF0; --c-agencia:#F090B4;
+      --c-competencia:#EDA567; --c-socio:#5AD2C7;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#EBEDF0; --panel:#FFFFFF; --panel-2:#F5F6F8; --line:#DCE0E6;
+    --ink:#1A1D23; --ink-2:#565D67; --ink-3:#8A919C;
+    --accent:#B9812A; --accent-ink:#2A1D06; --accent-soft:#F0E2C4; --coach:#2C8A82;
+    --c-dinero:#2E8F5B; --c-confianza:#3B72C4; --c-tecnica:#3E8698;
+    --c-tiempo:#B3781E; --c-programa:#6F4EC0; --c-agencia:#BF4B72;
+    --c-competencia:#BC6626; --c-socio:#2A8A82;
+    --shadow:0 1px 2px rgba(20,22,28,.05), 0 6px 22px rgba(20,22,28,.06);
+  }
+  :root[data-theme="dark"]{
+    --bg:#101217; --panel:#191C22; --panel-2:#20242C; --line:#2A2F39;
+    --ink:#ECEEF2; --ink-2:#A4ABB6; --ink-3:#6F7683;
+    --accent:#E6B45C; --accent-ink:#2A1D06; --accent-soft:#3A2F16; --coach:#54C6BB;
+    --c-dinero:#5FD79C; --c-confianza:#7FB0FF; --c-tecnica:#6FC6DA;
+    --c-tiempo:#E7B45C; --c-programa:#B79BF0; --c-agencia:#F090B4;
+    --c-competencia:#EDA567; --c-socio:#5AD2C7;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0}
+  .app{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    min-height:100vh; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+
+  /* ---- top bar ---- */
+  .top{
+    position:sticky; top:0; z-index:40; background:color-mix(in srgb,var(--bg) 86%, transparent);
+    backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--line);
+  }
+  .top-in{display:flex; align-items:center; gap:16px; padding:12px 0; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:11px; margin-right:auto}
+  .mark{
+    width:34px; height:34px; border-radius:9px; flex:none;
+    background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 55%, #000 20%));
+    display:grid; place-items:center; color:var(--accent-ink); font-weight:800;
+    font-family:var(--serif); font-size:18px; box-shadow:var(--shadow);
+  }
+  .brand b{font-size:15px; font-weight:800; letter-spacing:-.01em; display:block; line-height:1.1}
+  .brand span{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3)}
+  .modes{display:flex; gap:4px; background:var(--panel-2); border:1px solid var(--line); border-radius:11px; padding:4px}
+  .mode-btn{
+    font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-2);
+    background:transparent; border:0; border-radius:8px; padding:7px 14px; cursor:pointer; white-space:nowrap;
+  }
+  .mode-btn[aria-selected="true"]{background:var(--panel); color:var(--ink); box-shadow:var(--shadow)}
+  .theme-btn{
+    border:1px solid var(--line); background:var(--panel); color:var(--ink-2); border-radius:9px;
+    width:36px; height:36px; cursor:pointer; font-size:15px; display:grid; place-items:center;
+  }
+  .theme-btn:hover{color:var(--ink)}
+
+  /* ---- hero strip ---- */
+  .hero{padding:26px 0 6px}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600}
+  .hero h1{margin:.35em 0 .15em; font-size:clamp(24px,4.2vw,36px); font-weight:800; letter-spacing:-.025em; text-wrap:balance; line-height:1.05}
+  .hero p{margin:0; color:var(--ink-2); max-width:60ch; font-size:15px}
+  .stats{display:flex; gap:22px; flex-wrap:wrap; margin-top:16px}
+  .stat b{font-size:22px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+  .stat span{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); margin-top:1px}
+
+  /* ---- controls ---- */
+  .controls{padding:22px 0 6px; display:flex; flex-direction:column; gap:14px}
+  .search{position:relative}
+  .search input{
+    width:100%; font-family:var(--sans); font-size:15px; color:var(--ink);
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:13px 16px 13px 42px; box-shadow:var(--shadow);
+  }
+  .search input::placeholder{color:var(--ink-3)}
+  .search input:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent}
+  .search .ic{position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--ink-3); font-size:15px}
+  .filters{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .flabel{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); margin-right:2px}
+  .pill{
+    font-family:var(--sans); font-size:13px; font-weight:600; color:var(--ink-2);
+    background:var(--panel); border:1px solid var(--line); border-radius:999px;
+    padding:7px 13px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  }
+  .pill:hover{color:var(--ink); border-color:var(--ink-3)}
+  .pill[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+  .pill .n{font-family:var(--mono); font-size:11px; opacity:.7; font-variant-numeric:tabular-nums}
+  .pill[aria-pressed="true"] .n{opacity:.85}
+
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-family:var(--mono);
+    font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+    padding:4px 9px; border-radius:6px; white-space:nowrap;
+    color:var(--cc); background:color-mix(in srgb, var(--cc) 13%, var(--panel));
+    border:1px solid color-mix(in srgb, var(--cc) 30%, transparent);
+  }
+  .chip.dinero{--cc:var(--c-dinero)} .chip.confianza{--cc:var(--c-confianza)}
+  .chip.tecnica{--cc:var(--c-tecnica)} .chip.tiempo{--cc:var(--c-tiempo)}
+  .chip.programa{--cc:var(--c-programa)} .chip.agencia{--cc:var(--c-agencia)}
+  .chip.competencia{--cc:var(--c-competencia)} .chip.socio{--cc:var(--c-socio)}
+
+  .catbar{display:flex; flex-wrap:wrap; gap:7px; align-items:center}
+  .catbtn{cursor:pointer; border:0; background:transparent; padding:0; border-radius:6px}
+  .catbtn .chip{opacity:.55; transition:opacity .15s, box-shadow .15s}
+  .catbtn:hover .chip{opacity:.9}
+  .catbtn[aria-pressed="true"] .chip{opacity:1; box-shadow:0 0 0 1.5px color-mix(in srgb,var(--cc) 55%, transparent)}
+  .catbtn .chip .n{opacity:.7}
+
+  /* ---- library grid ---- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; padding:8px 0 60px}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column;
+  }
+  .card-head{padding:15px 16px 14px; cursor:pointer; display:flex; flex-direction:column; gap:10px}
+  .card-meta{display:flex; align-items:center; gap:8px; justify-content:space-between}
+  .role-tag{font-family:var(--mono); font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3); font-weight:600}
+  .card-q{font-size:15.5px; font-weight:650; letter-spacing:-.01em; line-height:1.35; color:var(--ink); margin:0}
+  .reveal{
+    margin-top:2px; font-family:var(--sans); font-size:12.5px; font-weight:600; color:var(--accent);
+    display:inline-flex; align-items:center; gap:6px; align-self:flex-start;
+  }
+  .reveal .arw{transition:transform .25s}
+  .card.open .reveal .arw{transform:rotate(180deg)}
+  .answer{
+    max-height:0; overflow:hidden; transition:max-height .35s ease;
+    border-top:1px solid transparent;
+  }
+  .card.open .answer{max-height:1400px; border-top-color:var(--line)}
+  .answer-in{padding:15px 16px 17px}
+  .answer-in .lbl{font-family:var(--mono); font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--coach); font-weight:600; display:block; margin-bottom:8px}
+  .answer-in .txt{font-family:var(--serif); font-size:15px; line-height:1.66; color:var(--ink); white-space:pre-wrap}
+  .copy{
+    margin-top:14px; font-family:var(--sans); font-size:12px; font-weight:600; color:var(--ink-2);
+    background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:6px 11px; cursor:pointer;
+    display:inline-flex; gap:6px; align-items:center;
+  }
+  .copy:hover{color:var(--ink); border-color:var(--ink-3)}
+  .empty{grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--ink-3)}
+
+  /* ---- training ---- */
+  .train{padding:20px 0 70px; display:none}
+  .train.on{display:block}
+  .lib.off{display:none}
+  .train-top{display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between; margin-bottom:18px}
+  .train-scope{display:flex; flex-direction:column; gap:10px}
+  .progress-wrap{flex:1; min-width:200px; max-width:340px}
+  .progress-lbl{display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; letter-spacing:.05em; color:var(--ink-3); margin-bottom:6px}
+  .progress-lbl b{color:var(--ink); font-variant-numeric:tabular-nums}
+  .bar{height:7px; border-radius:99px; background:var(--panel-2); border:1px solid var(--line); overflow:hidden}
+  .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%, var(--coach)));  transition:width .4s ease}
+
+  .stage{max-width:760px; margin:0 auto}
+  .bubble{border-radius:16px; padding:18px 20px; box-shadow:var(--shadow); position:relative}
+  .bubble.prospect{background:var(--panel); border:1px solid var(--line); border-top-left-radius:5px; margin-bottom:14px}
+  .bub-who{display:flex; align-items:center; gap:9px; margin-bottom:11px}
+  .ava{width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-size:14px; flex:none}
+  .ava.p{background:color-mix(in srgb,var(--ink-3) 22%, var(--panel)); }
+  .ava.c{background:color-mix(in srgb,var(--coach) 22%, var(--panel))}
+  .bub-who b{font-size:12.5px; font-weight:700}
+  .bub-who small{font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3)}
+  .q-big{font-size:clamp(18px,3vw,22px); font-weight:700; letter-spacing:-.02em; line-height:1.3; margin:0; text-wrap:balance}
+
+  .coach-card{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--coach); border-radius:16px; border-top-left-radius:5px; padding:18px 20px; box-shadow:var(--shadow)}
+  .coach-txt{font-family:var(--serif); font-size:16px; line-height:1.7; white-space:pre-wrap}
+
+  .reveal-panel{text-align:center; padding:6px 0 2px}
+  .btn{
+    font-family:var(--sans); font-weight:700; font-size:14.5px; border-radius:11px; cursor:pointer;
+    padding:13px 22px; border:1px solid transparent; display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  }
+  .btn-primary{background:var(--accent); color:var(--accent-ink)}
+  .btn-primary:hover{filter:brightness(1.05)}
+  .btn-ghost{background:var(--panel); border-color:var(--line); color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--ink-3)}
+  .rate{display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap}
+  .btn-good{background:color-mix(in srgb,var(--coach) 16%, var(--panel)); border-color:color-mix(in srgb,var(--coach) 45%, transparent); color:var(--coach)}
+  .btn-good:hover{background:color-mix(in srgb,var(--coach) 24%, var(--panel))}
+  .btn-again{background:var(--panel); border-color:var(--line); color:var(--ink-2)}
+  .btn-again:hover{color:var(--ink); border-color:var(--ink-3)}
+  .kbd{font-family:var(--mono); font-size:10px; padding:1px 5px; border-radius:4px; background:color-mix(in srgb,var(--ink) 8%, transparent); border:1px solid var(--line); color:var(--ink-3)}
+  .hint{text-align:center; margin-top:16px; font-size:12px; color:var(--ink-3)}
+  select.sel{font-family:var(--sans); font-size:13px; font-weight:600; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:8px 11px; cursor:pointer}
+
+  .done{max-width:520px; margin:20px auto; text-align:center; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:34px 28px; box-shadow:var(--shadow)}
+  .done .big{font-size:44px; margin-bottom:6px}
+  .done h3{margin:6px 0 4px; font-size:22px; font-weight:800; letter-spacing:-.02em}
+  .done p{color:var(--ink-2); margin:0 0 18px}
+  .score-row{display:flex; gap:26px; justify-content:center; margin:18px 0 22px}
+  .score-row b{font-size:26px; font-weight:800; font-variant-numeric:tabular-nums}
+  .score-row span{display:block; font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3)}
+
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; background:var(--ink); color:var(--bg); font-size:13px; font-weight:600; padding:10px 18px; border-radius:10px; box-shadow:var(--shadow); transition:.25s; z-index:80; pointer-events:none}
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  .foot{border-top:1px solid var(--line); padding:20px 0 40px; color:var(--ink-3); font-size:12px; text-align:center}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:560px){
+    .hero h1{font-size:26px}
+    .grid{grid-template-columns:1fr}
+    .modes{order:3}
+  }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="wrap top-in">
+      <div class="brand">
+        <div class="mark">C</div>
+        <div>
+          <b>Entrenador de Objeciones</b>
+          <span>CDI · Círculo de Importadores</span>
+        </div>
+      </div>
+      <div class="modes" role="tablist" aria-label="Modo">
+        <button class="mode-btn" role="tab" aria-selected="true" data-mode="lib">Biblioteca</button>
+        <button class="mode-btn" role="tab" aria-selected="false" data-mode="train">Entrenamiento</button>
+      </div>
+      <button class="theme-btn" id="theme" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LIBRARY -->
+    <section class="lib" id="lib">
+      <div class="hero">
+        <div class="eyebrow">Playbook de ventas · Guiones estratégicos</div>
+        <h1>Domina cada objeción antes de la llamada.</h1>
+        <p>Banco de respuestas estratégicas y profundas para el equipo. Busca por palabra, filtra por rol y categoría, y ensáyalas en modo entrenamiento.</p>
+        <div class="stats" id="stats"></div>
+      </div>
+
+      <div class="controls">
+        <div class="search">
+          <span class="ic">⌕</span>
+          <input id="q" type="search" placeholder="Buscar objeción… ej: caro, aduanas, socio, garantía" autocomplete="off">
+        </div>
+        <div class="filters" id="roles"><span class="flabel">Rol</span></div>
+        <div class="catbar" id="cats"><span class="flabel">Categoría</span></div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- TRAINING -->
+    <section class="train" id="train">
+      <div class="hero">
+        <div class="eyebrow">Modo roleplay · Práctica activa</div>
+        <h1>El prospecto habla. Tú respondes.</h1>
+        <p>Aparece una objeción real. Piensa tu respuesta en voz alta, luego revela el guion CDI y compárate. Marca las que dominas.</p>
+      </div>
+
+      <div class="train-top">
+        <div class="train-scope">
+          <div class="filters" id="troles"><span class="flabel">Rol</span></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="flabel">Categoría</span>
+            <select class="sel" id="tcat"><option value="">Todas</option></select>
+            <button class="btn btn-ghost" id="restart" style="padding:8px 13px;font-size:13px">↻ Reiniciar</button>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-lbl"><span>Progreso de la sesión</span><b id="pcount">0 / 0</b></div>
+          <div class="bar"><i id="pbar"></i></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage"></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    65 guiones · General, Setter y Closer · Uso interno del equipo comercial CDI
+  </footer>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const DATA = [
+/* ===== GENERAL ===== */
+{r:'General',c:'Agencia',o:`Quiero una agencia que haga todo por mí`,a:`Te entiendo perfectamente. Es cómodo dejar que otros hagan el trabajo. Pero déjame mostrarte la realidad: una agencia cobra entre 15-20% por cada importación. Si importas mercancía por 500 USD, pagarías 75-100 USD adicionales. En apenas 5-6 importaciones ya habrías pagado el valor completo de nuestro programa. Pero eso no es lo peor. El verdadero problema es que quedas atrapado dependiendo de una agencia. Si algo sale mal, si los precios suben, si necesitas cambios rápidos, tú no controlas nada. Aquí en el Círculo, tú aprendes TODO el proceso. Obtienes contactos directos con proveedores en China, entiendes aduanas, sabes cómo validar calidad. Y la realidad es que la mayoría de agencias trabajan por volumen, no por tu éxito particular. ¿Realmente quieres estar atrapado pagando comisiones toda la vida?`},
+{r:'General',c:'Competencia',o:`Estoy mirando otros productos de la competencia`,a:`Perfecto que estés evaluando opciones. Eso demuestra que eres serio. Pero quiero hacerte 3 preguntas clave: ¿Cuáles exactamente son esas otras opciones que estás viendo? Porque necesito saber qué les está pareciendo atractivo. ¿Qué tipo específico de información es la que necesitas para poder comparar realmente? Y tercera pregunta, la más importante: Una vez que yo te envíe esa información y entiendas todas nuestras diferencias, ¿qué va a pasar después? ¿Tomarás acción o seguirás evaluando otros programas? Pregunto porque mucha gente dice que está evaluando pero en realidad está procrastinando.`},
+{r:'General',c:'Competencia',o:`Quiero solamente información y estoy evaluando opciones`,a:`Completamente válido que necesites información. Eso demuestra prudencia. Pero déjame preguntarte algo: ¿Desde hace cuánto tiempo estás en modo 'evaluación'? Porque muchas personas que conozco me dicen lo mismo. Hace meses que 'están evaluando' pero nunca pasan a acción. La evaluación se convierte en procrastinación. Aquí está la diferencia crucial entre nosotros y otros programas: Nosotros no damos solo información bonita. Damos un camino claro, paso a paso. Te enseñamos exactamente QUÉ producto elegir (con herramientas específicas), CÓMO validar que el proveedor es confiable, CÓMO hacer la importación legalmente (cumpliendo aduanas), y CÓMO vender por internet para recuperar tu inversión rápido. No es información, es un sistema completo que ya hemos ejecutado 8 años.`},
+{r:'General',c:'Confianza',o:`¿Cómo sé si esto verdaderamente me genera éxito?`,a:`Excelente pregunta porque muestra que no quieres gastar dinero a lo loco. Déjame responderte con dos opciones: Opción 1: ¿Por qué crees que NO podría tener éxito contigo específicamente? Porque cuando me haces esa pregunta, usualmente sale la verdadera razón del miedo. Tal vez es que no crees en ti, o tal vez tienes una experiencia previa donde algo no funcionó. Quiero escuchar eso. Opción 2: Otra forma de verlo es que me digas: ¿Tú quieres ver los testimonios y casos de éxito de otras personas que ya lo lograron? ¿O la pregunta real es si TÚ también puedes lograrlo? Porque eso es diferente. Los casos de éxito de otros son motivantes, pero lo que realmente importa es tu compromiso personal.`},
+{r:'General',c:'Confianza',o:`¿Cómo sé que esto no es una estafa?`,a:`Esa es una pregunta muy válida. Internet está lleno de estafas, así que tu desconfianza es inteligente. Déjame ser directo: Primero, voy a darte la razón. Hay muchos programas falsos. Es lógico dudar. Pero segundo, te voy a hacer una contrapregunta: ¿Por qué piensas específicamente que ESTO podría ser estafa? ¿Qué ves que te hace desconfiar? Porque cuando lo pienso, una estafa típica te promete ganar dinero sin trabajar. Nosotros te prometemos exactamente lo opuesto: Aquí vas a trabajar, vas a aprender, vas a ejecutar. Te voy a acompañar en cada paso. Y aquí viene lo importante: Te voy a ofrecer un servicio con beneficios completamente acordes al compromiso que TÚ mantengas. Si tú ejecutas, tendrás resultados. Si no ejecutas, no tendrás. Es así de simple. ¿Eso suena a estafa para ti?`},
+{r:'General',c:'Confianza',o:`¿Cómo sé que no voy a perder mi tiempo?`,a:`Gran miedo. El tiempo es lo más valioso que tienes. Así que déjame preguntarte: ¿Por qué crees específicamente que estarías perdiendo el tiempo? Porque aquí no hay pérdida de tiempo si ejecutas. Cada video que ves te enseña un paso de importación. Cada asesoría te aclara dudas reales. Cada herramienta que usas acelera tu proceso. La pregunta verdadera no es si perderás tiempo. La pregunta es: ¿QUÉ tan importante es para ti realmente aprender esto? Porque si es importante, no perderás tiempo. Si no es importante, entonces ningún programa te va a servir. Ser honesto contigo mismo en esto es crucial.`},
+{r:'General',c:'Confianza',o:`Cuando están dudando`,a:`Hasta donde entiendo, estás comprometido realmente en esto. ¿Cómo sé? Porque si no estuvieras comprometido, ni siquiera estaríamos aquí, en esta llamada. La gente que no está segura no toma la llamada. Yo solo quiero trabajar con personas que están verdaderamente comprometidas. No con curiosos. No con gente que 'está viendo'. Gente que dijo: 'Esto es importante para mi vida y voy a escuchar'. Eso eres tú. Pero también soy honesto: No puedo querer esto más que tú. Nadie puede. Si tú no crees que esto va a cambiar tu vida, entonces probablemente no será así. Porque el resultado depende más de tu actitud que de mi curso. Pero si tú ves esto como el momento de tu vida para actuar, entonces sí, podemos hacer magia juntos.`},
+{r:'General',c:'Confianza',o:`Necesito garantía · resultados · testimonios`,a:`Has visto ya nuestros casos de éxito. Personas que importaron, que ganaron dinero, que escalaron. El 100% de estudiantes que han tomado acción real tienen resultados. Punto. Pero aquí viene el pensamiento que cambia todo: En nuestros X estudiantes, ¿crees que todos se inscriben y ejecutan? O ¿crees que algunos entran y nunca hacen nada? La respuesta es obvia: algunos entran y no hacen nada. Entonces, [nombre], aquí la pregunta real no es si el programa funciona. La pregunta es: ¿Cuál tipo de persona vas a ser TÚ cuando entres? ¿Vas a ser de los que ejecutan o de los que ven videos y nunca avanzan? Porque la garantía real no la puedo darte yo. La garantía te la das tú mismo cuando decides comprometerte.`},
+{r:'General',c:'Confianza',o:`¿Puedo hablar con alguien que ya tomó el programa?`,a:`Excelente pregunta, la entiendo completamente. Claro que puedo compartirte casos de éxito. Pero antes de eso, déjame hacer una pregunta que te hará reflexionar: Si TÚ entraras al programa, tuvieras resultados increíbles, estuvieras importando exitosamente y ganando dinero... ¿Te gustaría que yo estuviese constantemente llamando personas nuevas diciéndoles 'mira, habla con fulano, habla con menganito'? ¿O prefieres que la gente que tuvo éxito esté enfocada en crecer su negocio? El 100% que toman acción tienen resultados. De nuestros X estudiantes, algunos se inscriben y nunca hacen nada. Entonces la pregunta real es: ¿Cuál va a ser TÚ? ¿De los que ejecutan y tienen testimonios después, o de los que ven el curso y nunca avanzan?`},
+{r:'General',c:'Confianza',o:`Tengo miedo de que no funcione`,a:`Entiendo tu miedo totalmente. Es real. Es válido. Porque si inviertes y no funciona, perdiste dinero y tiempo. Eso asusta. Pero déjame hacerte una pregunta más importante: ¿Cuál es el costo de NO hacer nada? Si no lo intentas, si no aprendes, si no importas... ¿dónde estarás en 1 año? ¿2 años? Seguirás en el mismo lugar. Ganando igual. Sin un negocio propio. Sin libertad financiera. Hemos tenido muchos estudiantes que entraron con exactamente tu miedo. Tremenda inseguridad. Pero pasaron a acción. Y hoy están importando, vendiendo, ganando dinero. El miedo desaparece cuando empiezas a tomar acción. No antes.`},
+{r:'General',c:'Confianza',o:`Me da miedo comprar por internet`,a:`No estás sola en esto. Muchas personas tienen ese miedo. Es completamente humano desconfiar de comprar en internet especialmente algo de valor. Aquí está lo que te puedo garantizar: Te acompañamos en TODO el proceso. No te dejamos solo. Tenemos un equipo disponible. Ofrecemos garantía de satisfacción, así que si algo no te late, hay soluciones. En nuestra plataforma garantizamos que cada transacción sea segura y cada paso esté supervisado. No es solo comprar y desaparecer. Es una relación donde tú sientes apoyo.`},
+{r:'General',c:'Socio',o:`Tengo que consultar con mi socio`,a:`Perfecto, muy sabio consultar. Los socios dan perspectivas valiosas. Mira, tengo dos opciones para que esto avance: Opción 1: Agendamos una llamada con tu socio. Ambos juntos escuchan todo, despejan dudas, y toman la decisión como equipo. Porque yo quiero hablar con ambos. Opción 2: Ya lo conoces bien. Tú sí sabes qué hubiera dicho si estuviera aquí. ¿Qué crees que diría? Porque muchas veces cuando pregunto esto, la persona se da cuenta que su socio sí estaría de acuerdo, pero ella misma tiene dudas internas. ¿Cuál es tu verdadera preocupación aquí?`},
+{r:'General',c:'Socio',o:`Tengo que consultarlo con mi pareja`,a:`Bueno, al principio de la llamada, ¿no me dijiste que tú eras el que tomaba las decisiones de negocios? ¿Qué cambió? ¿O es que hay algo más que te está haciendo dudar además de tu pareja? Porque si fuera solo ella, tú ya habrías decidido. Quiero entender qué hay en ti mismo. ¿Cuándo puedes hablar con ella? ¿Mañana? ¿Esta noche? Si es así, agendemos para después de que hables. Y mira, si tú tomas la decisión antes de esa llamada conmigo, extendemos el precio especial que te di. ¿Qué te parece?`},
+{r:'General',c:'Técnica',o:`¿Qué productos puedo importar?`,a:`No hay un producto particular que sea 'el mejor'. Eso es lo importante que entiendas. Para CUALQUIER producto hay cliente. Hay demanda. La clave absoluta está en saber CÓMO venderlo. Alguien puede traer 10,000 unidades de un producto que nadie quiere y pierde todo. Otro trae 100 unidades de algo en demanda y lo vende en una semana. Dentro del curso te enseño exactamente CÓMO buscar productos ganadores. Usamos aplicaciones específicas, hacemos encuestas, analizamos tendencias, investigamos competencia. No es suerte. Es ciencia. Vas a aprender a identificar productos con márgenes buenos, demanda real, y que puedas vender por internet fácilmente.`},
+{r:'General',c:'Técnica',o:`¿Puedo importar ropa?`,a:`Claro, se puede. Pero tienes que saber en qué te estás metiendo. La ropa requiere MAYOR inversión que otros productos. Lo mínimo para importar ropa es un MT3, que son aproximadamente 4,000 camisetas. Necesitas etiqueta, necesitas cumplir normas. Pagas más impuesto. En conclusión: Sí puedes, pero con MAYOR presupuesto. Si tienes 2-3 millones, ropa no es tu producto. Pero si tienes 10+ millones, perfecto. En el curso te enseño a identificar cuál es el MEJOR producto según TU presupuesto específico.`},
+{r:'General',c:'Técnica',o:`¿Cuánto presupuesto me recomiendas?`,a:`Depende mucho de QUÉ importes. Importar esferos es una cantidad. Importar televisores es otra. La pregunta real es: ¿Cuánto cuesta montar un negocio físico? Mínimo 20 millones pesos, ¿verdad? Renta, empleados, mercancía, marketing. Aquí, importando y vendiendo por internet, te recomiendo comenzar entre 2-5 millones. Así tienes inversión de valor, pero no es una ruina si algo sale mal. Empiezas con volumen manejable, aprendes el proceso, y cuando veas que funciona, escalas. Es el equilibrio perfecto entre riesgo bajo y oportunidad real.`},
+{r:'General',c:'Técnica',o:`¿Se pueden importar dulces?`,a:`No. Ningún tipo de alimento. Punto. Los alimentos necesitan INVIMA (Instituto Nacional de Vigilancia de Medicamentos y Alimentos). Necesitan registros sanitarios. Es un papeleo enorme y regulación estricta. No vale la pena para empezar. Mejor elige productos sin esas restricciones. Hay miles de opciones rentables que no tienen que pasar por INVIMA.`},
+{r:'General',c:'Técnica',o:`¿Se enseña nacionalización y aduanas?`,a:`Sí, absolutamente. Es uno de los módulos más importantes. Te enseño TODO el proceso de aduanas. Cómo se estructura una declaración. Qué documentos necesitas. Cuáles son los impuestos. Cómo evitar que la aduana te retenga mercancía. Tenemos aliados aduanales expertos que revisan tu documentación. No es un misterio. Es un proceso que se puede aprender y ejecutar correctamente. Mucha gente tiene miedo a aduanas porque no entiende, pero una vez que lo entiendes, es sencillo.`},
+{r:'General',c:'Técnica',o:`¿Se puede importar bisutería?`,a:`Claro que sí. Pero debes saber que piden grandes cantidades. Por ejemplo, los cuarzos cuestan 500 pesos cada uno, pero tienes que comprar mínimo 5,000 por color. Así que la inversión es importante. Lo bueno es que bisutería tiene márgenes altos. Compras barato, vendes caro. Pero necesitas volumen. En el curso aprendes exactamente cómo negociar con proveedores de bisutería para conseguir los mejores precios posibles.`},
+{r:'General',c:'Técnica',o:`¿Ayudan con INVIMA?`,a:`No. Esa gestión la realizas directamente ante INVIMA. Es un trámite que tú haces independientemente. No hay intermediarios porque así lo regula el gobierno. Pero te enseñamos CÓMO hacerlo para que no sea complicado. Te damos paso a paso. No te dejamos solo con eso. Solo que el trámite formal lo haces tú.`},
+{r:'General',c:'Técnica',o:`¿Puedo traer cremas y productos para la piel?`,a:`Sí, definitivamente puedes. Pero necesitas INVIMA por cada producto. Si importas 5 cremas diferentes, necesitas 5 registros INVIMA. Eso tiene costo. Es importante que estés dispuesto a asumir ese costo. Pero la buena noticia es que el mercado de belleza y skincare es ENORME. Hay demanda. Los márgenes son buenos. Muchos estudiantes tienen éxito con esto. Solo necesitas estar consciente del proceso regulatorio.`},
+{r:'General',c:'Técnica',o:`¿Hay lista de impuestos por producto?`,a:`No hay lista fija universal. Cada producto tiene una clasificación arancelaria diferente. Cada uno paga un porcentaje diferente de impuesto. Pero aquí está lo importante: Te enseñamos CÓMO calcularlo. Y cuando tienes dudas, tu agente aduanero te ayuda. Nosotros te proporcionamos herramientas para hacerlo rápido. No es misterio. Es información que existe y está disponible.`},
+{r:'General',c:'Técnica',o:`Soy venezolano viviendo en Colombia, ¿qué documentos necesito?`,a:`No te preocupes para nada. Es una pregunta común. La respuesta es que te ayudamos a través de nuestra importadora aliada. Ellos saben exactamente qué documentos necesitas como extranjero. Manejan esos casos constantemente. Así que ese miedo desaparece. El proceso es específico para tu situación, pero está cubierto.`},
+{r:'General',c:'Técnica',o:`¿Hasta qué monto puedo importar al año?`,a:`Puedes importar lo que quieras en cantidad y valor. No hay límite legal para importar. Lo importante es CUÁNTO necesitas declarar en ventas ante DIAN. Si importas $50,000 USD pero solo vendes $20,000, hay un problema. Pero si importas y vendes correctamente, no hay límite. Importa lo que tu presupuesto te alcance, vende esa mercancía, y vuelve a importar. El ciclo se repite.`},
+{r:'General',c:'Técnica',o:`¿Se puede disminuir el tiempo de importación a menos de 3 meses?`,a:`No, lamentablemente no. El proceso tiene tiempos fijos. China a Colombia por barco toma mínimo 2 meses en escenario ideal, sin retrasos. Por eso nosotros damos un plazo de 3 meses. Es realista. Si alguien te dice que trae en 1 mes, está mintiendo. Hay procesos que no se pueden acelerar. Mejor prepárate con tiempo real y no ilusiones falsas.`},
+{r:'General',c:'Técnica',o:`¿Tengo que tener empresa para importar?`,a:`No necesariamente. No todos necesitan tener una empresa constituida. Tenemos un aliado que se encarga de la logística y nacionalización por ti. Así que algunos estudiantes no necesitan ni RUT ni empresa. Pero otros sí lo prefieren para tener claridad legal. Eso lo revisamos cuando ya estés dentro, según tu situación particular.`},
+{r:'General',c:'Técnica',o:`¿Cómo comprar en China?`,a:`Es más fácil de lo que piensas. Te enseñamos CÓMO buscar proveedores calificados. Qué plataformas usar. Cómo verificar que el proveedor sea legítimo. Cómo negociar precios. Cómo saber si el producto tiene buen margen. Solo necesitas el método exacto y un paso a paso. No es magia. Es un proceso que miles de personas hacen diario.`},
+{r:'General',c:'Técnica',o:`¿Cómo saber si mi proveedor es bueno?`,a:`Tienes 3 formas principales: Primero, verificaciones en Alibaba. La plataforma muestra calificaciones, años en el negocio, comentarios de compradores. Segundo, investigas la documentación de la empresa. Hay herramientas públicas para verificar si es legítima. Tercero, si quieres estar muy seguro, pagas una verificación. Alibaba puede enviar gente a visitar la fábrica y confirmar que existe. Nosotros enseñamos a usar estos tres métodos.`},
+{r:'General',c:'Técnica',o:`¿Cómo saber si es realmente rentable?`,a:`Importar desde China es DEMASIADO rentable. Eso no es la pregunta. La pregunta correcta es: ¿Sé QUÉ producto traer? ¿Sé A QUIÉN se lo voy a vender? ¿He hecho estudio de mercado? Porque puedes traer un producto súper barato de China, pero si nadie lo quiere o hay 1,000 vendedores igual, no es rentable. La rentabilidad depende de tu inteligencia en ELEGIR el producto correcto. Eso te enseñamos en el programa.`},
+{r:'General',c:'Técnica',o:`¿Cómo negociar con mi proveedor?`,a:`Al otro lado hay una persona como tú, que está dispuesta a negociar. Lo que determina la negociación es la seguridad que LE DES al proveedor. Si le muestras que eres serio, que tienes dinero, que vas a comprar regularmente, que quieres relaciones a largo plazo... obtendrás mejores precios. Si llegas como quien no sabe qué está haciendo, te cobra precio de principiante. Te enseñamos exactamente QUÉ decir, CÓMO negociar, CÓMO construir relaciones con proveedores.`},
+{r:'General',c:'Técnica',o:`¿Cómo gestionar envíos y logística?`,a:`Aquí está lo bueno: NO tienes que gestionarlo tú mismo. Es importante que ENTIENDAS el proceso, sí. Pero la ejecución la hace un aliado especializado. Ellos coordinan recoger la mercancía en China, empacar, enviar, llegar a puerto Colombia, nacionalizar, traer a bodega en Bogotá. Tú solo esperas a que llegue. Así que no es estrés. Es simple.`},
+{r:'General',c:'Técnica',o:`¿Qué necesito para crear marca con mi fabricante?`,a:`Tienes que negociar con fabricantes que tienen cantidad mínima de producción. Por ejemplo, mínimo 1,000 unidades. Crear marca propia desde el inicio es una EXCELENTE idea. ¿Por qué? Porque tendrás un producto ÚNICO en el mercado. No competirás por precio. Competirás por diferenciación. Tu marca. Tu historia. Eso vale más. Muchos estudiantes que empiezan sin marca después se arrepienten. Mejor hacerlo bien desde inicio.`},
+{r:'General',c:'Técnica',o:`¿Cada cuánto debo importar?`,a:`Depende mucho de tu crecimiento y velocidad de venta. En escenario ideal, lo mejor sería importar una vez al mes. Eso significa rotación constante de inventario, dinero siempre fluyendo, y si algo falla en una importación, tienes tiempo de ajustar antes de la siguiente. Si solo importas cada 6 meses, es arriesgado. Todo tu dinero está concentrado en pocas importaciones.`},
+{r:'General',c:'Técnica',o:`¿Cómo hacer pagos seguros con el proveedor?`,a:`A través de plataforma como Alibaba, usa Trade Assurance (compra segura de Alibaba). Si algo sale mal, hay protección. Si el proveedor no envía o envía mal, Alibaba devuelve tu dinero. También puedes pagar a través de agente de compras confiable. Nosotros te enseñamos los proveedores verificados con los que trabajamos. Así de simple.`},
+{r:'General',c:'Técnica',o:`¿Es mejor importar desde China o USA?`,a:`Es relativo según el producto específico. Pero aquí está la realidad: La mayoría de productos que venden en USA están importados desde China de todas formas. Entonces si quieres un negocio a largo plazo y márgenes reales, busca el proveedor directo en país asiático. Así te ahorras intermediario. Mejor margen. Mejor control.`},
+{r:'General',c:'Técnica',o:`¿Cuántas unidades mínimas puedo comprar?`,a:`Depende del producto, precio, cantidad mínima del proveedor, tamaño de envío, y negociación. Teóricamente puedes traer desde una unidad de algo. Lo importante es si es RENTABLE para ti. Si compras 1 unidad a $10 y la vendes a $12, ganaste $2. Pero con envío internacional, impuestos, se pierde. Hay un mínimo de cantidad para que sea rentable. Te enseñamos a calcular ese punto.`},
+{r:'General',c:'Técnica',o:`¿Qué es WeChat?`,a:`Es el WhatsApp en China. Funciona como aplicación de chat, pero además tiene pasarela de pagos integrada. Muchos proveedores chinos usan WeChat para comunicar y cobrar. Es fácil de aprender. Lo único diferente es que está en chino, pero los traductores y nuestro equipo te ayudan. No es complicado.`},
+{r:'General',c:'Técnica',o:`¿Cómo definir costos de envío y aduanas?`,a:`Tu agente aduanero es quien te proporciona esos datos. Ellos saben exactamente cuánto va a costar. Pero también hay calculadoras online que puedes usar para tener idea antes. Nosotros te proporcionamos herramientas y acceso a las calculadoras. No es misterio. Es matemática simple que se puede calcular.`},
+{r:'General',c:'Técnica',o:`¿Cómo pedir muestras?`,a:`Desde la primera negociación con el proveedor. Muchos proveedores están dispuestos a enviar muestras gratis o muy barato. Tú solo asumes el costo del envío internacional. Es importante pedir muestras antes de hacer un pedido grande. Así verificas calidad, verificas que sea lo que esperas. Es una práctica inteligente.`},
+{r:'General',c:'Técnica',o:`¿Qué hago si aduanas retiene mi mercancía?`,a:`Es un proceso largo, moroso y costoso. Por eso es CRUCIAL aprender bien el proceso de importación y hacer todo correctamente desde el inicio. No cometas errores en documentación. Por eso con nuestro agente logístico te ayudamos. Ellos saben exactamente cómo evitar problemas. Y si por alguna razón hay un problema, ellos lo resuelven. Tú no tienes que lidiar solo con aduanas.`},
+{r:'General',c:'Técnica',o:`¿Existe financiera para apalancar importaciones?`,a:`Actualmente hay algunas opciones, pero funcionan como banco: documentación pesada, proceso lento, aprobación complicada. No te lo recomiendo para empezar. Mi recomendación es que comiences con el presupuesto que YA tienes. Empieza pequeño, vende rápido, vuelve a invertir. Así generas tu propio capital. Es más rápido que esperar aprobación de financiera.`},
+
+/* ===== SETTER ===== */
+{r:'Setter',c:'Confianza',o:`¿Puedo hablar con alguien que ya tomó el programa?`,a:`Claro, puedo compartirte casos de éxito. Hay personas que han hecho cosas increíbles. Pero antes quiero hacerte una reflexión: Si TÚ entraras al programa ahora, tuvieras los resultados que esperas, estuvieras importando exitosamente, ganando dinero de verdad... ¿Te gustaría que yo estuviese constantemente molestando a clientes nuevos diciéndoles 'mira, habla con él, habla con ella'? ¿O preferirías que la gente que tuvo éxito esté enfocada 100% en crecer su negocio? El 100% de los estudiantes que han tomado acción real, que ejecutaron, que aplicaron lo que aprendieron... tienen resultados. De nuestros X estudiantes, algunos se inscriben y nunca hacen nada. Abre la lección uno, ve dos videos, y desaparece. Entonces la pregunta real aquí es: ¿Cuál vas a ser tú? ¿De los que ejecutan y después son testimonios, o de los que compran el curso, lo ven a medias y nunca avanzan?`},
+{r:'Setter',c:'Tiempo',o:`No me alcanza el tiempo para tu curso`,a:`Espera, quiero ser directo contigo aquí: ¿Realmente no tienes tiempo o realmente no QUIERES sacar el tiempo? Porque son cosas diferentes. El curso es totalmente flexible. Estudias a tu ritmo. Ves videos cuando tengas 15 minutos. No hay horario obligatorio. Así que si el problema es agenda, ese no es el problema real. El problema real es: ¿REALMENTE quieres mover esto? Porque si quieres algo, sacas tiempo. Le sacas tiempo a cualquier cosa. ¿Cuánto tiempo pasas en redes sociales? ¿En ver series? Esos son 15 minutos que podrías invertir en aprender a importar. Entonces déjame preguntarte honestamente: ¿Esto es prioridad real para ti o solo suena interesante?`},
+{r:'Setter',c:'Tiempo',o:`No puedo tomar la decisión ahora, necesito tiempo`,a:`¿Recuerdas que hace poco acordamos ser transparentes en esta llamada? ¿Qué cambió? ¿Qué pasó de hace 10 minutos que me dijiste que esto te interesaba, a ahora que necesitas tiempo? Muchas veces cuando alguien dice 'necesito tiempo', lo que realmente está diciendo es 'falta información' o 'tengo dudas que no pregunté'. Yo soy la única persona que puede ayudarte aquí. No hay nadie más que pueda hacer esto. ¿Cuánto tiempo exactamente necesitas? ¿1 día? ¿Una semana? Agendemos la llamada para ese día específico. PERO aquí viene lo importante: Si tú tomas la decisión ANTES de esa llamada conmigo, vamos a extender el precio especial que te ofrecí. ¿Qué te parece? ¿Cuándo quieres que nos hablemos?`},
+{r:'Setter',c:'Programa',o:`No tengo experiencia en importaciones`,a:`¿No crees que esto es exactamente para ti? Este curso está DISEÑADO especialmente para principiantes. No para gente con 10 años de experiencia. Para gente EXACTAMENTE como tú. Sin experiencia, pero con ganas de aprender. Te lo digo en serio: tu situación me recuerda a Marta, una estudiante que hace poco entró. Cero experiencia. Ni siquiera sabía dónde estaba China en el mapa. Hace 4 meses. Hoy Marta está por hacer su segunda importación. ¿Sabes por qué? Porque ejecutó. Paso a paso. Siguiendo exactamente lo que se enseña. Si ella pudo, tú puedes.`},
+{r:'Setter',c:'Programa',o:`No soy muy bueno con herramientas tecnológicas`,a:`No necesitas ser un programador ni un tech expert. Te prometo eso. Para aplicar nuestras herramientas no necesitas conocimientos avanzados. Solo necesitas saber lo básico: abrir un navegador, hacer click, escribir. Eso. Lo mejor es que tienes todo el apoyo de nuestro equipo. Cualquier duda técnica, preguntas. Hay personas disponibles que resuelven tus dudas en menos de 24 horas. No estás solo. Mucha gente tiene este miedo y después descubre que es mucho más fácil de lo que creía.`},
+{r:'Setter',c:'Programa',o:`He hecho muchos programas y no he tenido resultados`,a:`Vale, eso explica mucho. Déjame ser honesto: hay dos factores aquí. O no era el programa correcto. O no ejecutaste correctamente. Generalmente es una combinación. Toda relación, toda compra, es tema de CONFIANZA y EJECUCIÓN. Si tú no crees que puedas tener resultados, adivina qué... no tomarás acción. Tu mente sabotea inconscientemente. Sé que este programa funciona. He visto resultados. Pero si tú no crees que FUNCIONE PARA TI trabajando conmigo, con el paso a paso exacto, entonces probablemente no somos lo mejor para ti en este momento. ¿Vos realmente crees que ESTO puede cambiar tu situación?`},
+
+/* ===== CLOSER ===== */
+{r:'Closer',c:'Dinero',o:`No tengo dinero en este momento pero lo tendré pronto`,a:`Entiendo, a veces el timing es complicado. Pero déjame explicarte cómo funciona esto: El sistema te da un plazo especial hasta MAÑANA a las 12 del mediodía. Si no confirmas pago en ese tiempo, el precio sube a $1,500 USD. ¿Por qué? Porque el descuento que te di es específicamente por tomar el cupo HOY en la llamada. Es una forma de decir 'si actúas rápido, te protejo el precio'. Si esperas a mañana a la 1pm, el precio cambió. Ya es diferente. Entonces tu opción es: ¿Confirmas en las próximas horas? ¿O prefieres esperar y pagar más?`},
+{r:'Closer',c:'Dinero',o:`Está muy caro`,a:`OK, ¿caro con respecto a QUÉ estás comparando? ¿Caro comparado con una agencia? Ya vimos que en 5 importaciones pagas su costo. ¿Caro comparado con otro curso? La diferencia es que nosotros damos ecosistema completo 12 meses, no solo videos. ¿Caro comparado con qué? Porque ES IMPORTANTE que veas cuánto te CUESTA NO TENER ESTRATEGIA. Si tú sigues como estás ahora, sin importar, ganando lo de siempre, ¿cuánto dinero dejaste de ganar en un año? ¿Dos años? ¿Cinco años? Ese sí es caro. Eso sí duele.`},
+{r:'Closer',c:'Dinero',o:`Ahorita no puedo, ¿podrías dejarme para más adelante?`,a:`Escucha, una pregunta: ¿Realmente no puedes AHORITA o no QUIERES decidir ahorita? Porque son diferentes. Si realmente no tienes dinero hasta en 2 semanas, OK, podemos hablar. Pero si es que 'sientes que no es el momento', eso es procrastinación. Y te voy a ser honesto: Si no es el momento AHORA, mañana tampoco lo será. Porque siempre habrá una excusa. Siempre. ¿Has calculado realmente cuál es el costo de no empezar AHORA? De esperar más semanas, más meses. Viendo cómo otros avanzan mientras tú esperas 'el momento perfecto'.`},
+{r:'Closer',c:'Dinero',o:`Tengo muy poco dinero y si compro no me alcanza para comida ni arriendo`,a:`Dale, voy a ser honesto: Primero, si tu situación es tan crítica que gastar en el programa te deja sin comer, entonces NO deberías entrar. No te lo recomiendo. Necesitas tener estabilidad mínima. PERO, si lo que realmente pasa es que sientes miedo de invertir y eso te paraliza... eso es diferente. Porque mira, invertir en este curso es como sembrar una semilla. Lo que pagas hoy podría ser la solución a esos problemas financieros a largo plazo. He visto estudiantes en situación similar a la tuya que ahora generan 10 veces más dinero. Pero eso pasó porque hicieron una inversión inteligente cuando tenían poco. ¿Qué es TÚ realmente: imposibilidad económica o miedo?`},
+{r:'Closer',c:'Dinero',o:`Me interesa pero no tengo dinero porque no tengo trabajo`,a:`Dale, voy a preguntar algo incómodo: ¿Y hasta cuándo quieres seguirte diciendo a ti mismo que 'no tienes dinero'? Porque eso es una creencia que refuerzas cada día. Aquí está la realidad: Si tuvieras una emergencia médica, ¿qué harías? Encontrarías el dinero. Buscarías a alguien que te lo prestara. Llamarías a familia. Harías lo que sea. Entonces el dinero SÍ existe. Lo que no existe es la URGENCIA. Aquí está mi pregunta: ¿Cuánto tiempo más vas a esperar sin trabajar? ¿Cuántos meses más? ¿Y si no trabajas, cómo va a cambiar tu situación mañana? No va a cambiar. A menos que HAGAS algo. A menos que INVIERTAS en ti. Si no haces nada hoy, ¿cómo va a estar tu vida en un año?`},
+{r:'Closer',c:'Dinero',o:`¿Dónde puedo realizar el pago?`,a:`Excelente, eso significa que ya decidiste. Perfecto. Tenemos varias formas: Tarjeta de crédito (lo más común), débito, PSE si eres de Colombia, o transferencia bancaria internacional. ¿Cuál de esas te queda más fácil? Una vez que hagas el pago, ES IMPORTANTE que envíes el comprobante porque así activamos tu acceso al curso inmediatamente. Hoy mismo. ¿Vas a hacer el pago ahorita?`},
+{r:'Closer',c:'Dinero',o:`¿Podría cancelar mañana?`,a:`Mira, el sistema técnicamente me permite guardarte el cupo hasta mañana al mediodía. Pero aquí está lo que pasa: El precio especial que tienes es SOLO hoy. Mañana cambia. Entonces sí, podrías pagar mañana, pero pagarías más caro. ¿Tiene sentido esperar para pagar más? O mejor aún: ¿Podrías hacer el proceso en el próximo par de horas? ¿Tienes cómo acceder a tu cuenta bancaria? Porque si lo haces hoy, mantienes el precio que acordamos.`},
+{r:'Closer',c:'Dinero',o:`¿Puedo pagarlo cuando tenga mis primeras ventas?`,a:`Dale, voy a responder tu pregunta con otra pregunta: Si yo acepto eso, ¿me darías el triple del valor del curso cuando tengas esas ganancias? No, ¿verdad? Porque dirías 'no, eso fue un riesgo mío de entrar sin pagar primero'. Exacto. Entonces, ¿qué te hace pensar que aquí te vamos a dar el curso sin que aportes nada? El curso tiene costo porque tiene valor. Los coaches tienen que comer. Las herramientas cuestan dinero. Necesitamos que TOMES ACCIÓN AHORA para crear ese compromiso. Cuando pagas, te comprometes. Cuando no pagas, es fácil no ejecutar.`},
+{r:'Closer',c:'Dinero',o:`¿Cómo puedo pagar si no tengo tarjeta?`,a:`No hay problema. Tenemos opciones. Puedes ir a un corresponsal bancario y hacer una consignación directa a nuestra cuenta. Eso cuesta poco. O prefieres pagar en efectivo aquí en Bogotá con alguien del equipo. ¿Cuál de las dos te queda más fácil? ¿Ir al banco o ver a alguien del equipo?`},
+{r:'Closer',c:'Dinero',o:`¿Tienes planes de pago?`,a:`Generalmente NO ofrecemos planes si no los piden. Porque ¿sabes qué? La mayoría de nuestros clientes pagan de contado. Y hay una razón: Cuando pagas de una vez, te comprometes 100%. No hay excusas. Pero si tienes dificultad genuina de pagar todo ahorita, podemos hablar. ¿Cuál es la situación? ¿Necesitas dividirlo en 2 pagos? ¿3? ¿Cuánto necesitas?`},
+{r:'Closer',c:'Dinero',o:`En este momento no tengo dinero`,a:`Entiendo. Pero primero, déjame preguntar: ¿Cómo te SIENTES realmente? ¿100% adentro contigo mismo, considerando SOLO la información? Porque si no te sientes 100% seguro, no hay plan de pago que te ayude. La mayoría de clientes que pagan de contado tienen esa seguridad. Pero para algunos permitimos dividir pagos en condiciones especiales. ¿Estás abierto a una conversación honesta sobre tus finanzas? ¿Cuánto es la diferencia?`},
+{r:'Closer',c:'Dinero',o:`En cuanto tenga dinero me comunico para ingresar`,a:`Dale, voy a ser brutalmente honesto contigo: Según me dijiste en esta llamada, ahorita no estás ganando suficiente dinero. Si tú SIGUES HACIENDO LO MISMO que estás haciendo ahora, ¿cómo mágicamente vas a generar más ingresos? No va a pasar. Entonces tu plan es: 'Voy a seguir haciendo lo que no funciona, espero a tener dinero, y ENTONCES entro al curso'. Pero si no cambias lo que haces, no tendrás dinero para entrar. ¿Entendí bien? Es un círculo vicioso. La única forma de romper ese círculo es INVERTIR AHORA, aprender, y DESPUÉS generar el dinero. No al revés.`},
+{r:'Closer',c:'Dinero',o:`Es mucho dinero`,a:`Imagino que estás comparando esta inversión con todo lo que no ha funcionado en tu vida. Con otros programas. Con gente que te estafó. Entiendo que sea AGOTADOR pensar 'voy a invertir de nuevo y tal vez otra vez no funcione'. Eso duele. Pero aquí está lo que SÉ: Tú y yo en esta llamada sabemos que SÍ va a funcionar. ¿Sabes por qué? Porque tú NO habrías tomado esta llamada si realmente no sintieras que sí funciona. Así que la pregunta es: ¿Estás dudando del programa o estás dudando de TI?`},
+{r:'Closer',c:'Dinero',o:`Es una cantidad considerable de dinero`,a:`Sí, es importante. Punto. Pero déjame hacerte una pregunta diferente: Si divides esa inversión entre TODO lo que VAS A RECIBIR... 12 meses de acceso, asesorías, comunidad, herramientas, coaching... ¿No crees que VALE la pena? ¿Cuánto valdría para ti tener la tranquilidad de saber que PUEDES manejar tus propias importaciones? ¿Qué precio le pones a la libertad financiera?`},
+{r:'Closer',c:'Dinero',o:`¿Tengo que pagar ya en la llamada?`,a:`Sí, es preferible. Si pagas AHORA aseguras tu lugar. Todos los beneficios. Cupos limitados. Además, el precio puede cambiar. ¿No quieres asegurarte la mejor oferta? Y lo mejor: Puedes empezar a usar los videos y recursos INMEDIATAMENTE. Hoy mismo. No esperas nada. ¿Vamos?`},
+{r:'Closer',c:'Dinero',o:`No tengo el dinero o no puedo pagarlo`,a:`OK, pregunta genuina: ¿Cuánto has gastado en otras cosas sin ver resultados? ¿Ropa? ¿Comidas? ¿Entretenimiento? Apuesto a que bastante. Aquí está la diferencia: Eso se fue. No regresa. Aquí, si inviertes, es el comienzo de algo que GENERA más dinero. Desbloquea un crecimiento que no tenías. ¿Es realmente que no puedes? ¿O es que no quieres tomar el riesgo?`},
+{r:'Closer',c:'Dinero',o:`¿Hasta cuándo sería el plazo para pagar?`,a:`Mira, la realidad es que necesitamos ARRANCAR lo antes posible. Así comienzas a aprender ya. Si esperas, ¿cuánto tiempo pierdes? ¿Cuántas oportunidades dejas pasar? A veces esperar un poco más cuesta MÁS que avanzar ahora. ¿Qué tal si haces el pago ahora mismo?`},
+{r:'Closer',c:'Dinero',o:`No tengo mucho dinero para importar`,a:`Eso es perfecto en realidad. Muchos piensan que necesitan millones para empezar. No. Puedes comenzar con cantidades pequeñas. Hemos ayudado a muchos emprendedores a hacerlo con presupuesto limitado. La ventaja: Si empiezas pequeño y funciona, aprendes. Si algo sale mal, no fue catastrófico. Luego escalas. Es estrategia de bajo riesgo. Así que tu presupuesto limitado no es problema. Es una ventaja.`}
+];
+
+const CAT_SLUG={'Dinero':'dinero','Confianza':'confianza','Técnica':'tecnica','Tiempo':'tiempo','Programa':'programa','Agencia':'agencia','Competencia':'competencia','Socio':'socio'};
+const ROLES=['Todos','General','Setter','Closer'];
+const CATS=[...new Set(DATA.map(d=>d.c))];
+
+const $=s=>document.querySelector(s);
+function el(t,c,txt){const e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e;}
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+$('#theme').addEventListener('click',()=>{
+  const cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  root.setAttribute('data-theme', cur==='dark'?'light':'dark');
+});
+
+/* ---------- toast ---------- */
+let toT;
+function toast(m){const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toT); toT=setTimeout(()=>t.classList.remove('on'),1600);}
+
+/* ---------- stats ---------- */
+(function(){
+  const box=$('#stats');
+  const items=[['Objeciones',DATA.length],['General',DATA.filter(d=>d.r==='General').length],['Setter',DATA.filter(d=>d.r==='Setter').length],['Closer',DATA.filter(d=>d.r==='Closer').length]];
+  items.forEach(([l,n])=>{const s=el('div','stat'); s.innerHTML=`<b>${n}</b><span>${l}</span>`; box.appendChild(s);});
+})();
+
+/* ---------- LIBRARY ---------- */
+const state={role:'Todos', cats:new Set(), q:''};
+
+function roleCount(r){return r==='Todos'?DATA.length:DATA.filter(d=>d.r===r).length;}
+(function buildRolePills(){
+  const box=$('#roles');
+  ROLES.forEach(r=>{
+    const b=el('button','pill'); b.setAttribute('aria-pressed', r==='Todos'?'true':'false');
+    b.innerHTML=`${r} <span class="n">${roleCount(r)}</span>`;
+    b.onclick=()=>{state.role=r; [...box.querySelectorAll('.pill')].forEach(p=>p.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); renderGrid();};
+    box.appendChild(b);
+  });
+})();
+(function buildCatPills(){
+  const box=$('#cats');
+  CATS.forEach(c=>{
+    const b=el('button','catbtn'); b.setAttribute('aria-pressed','false');
+    const n=DATA.filter(d=>d.c===c).length;
+    b.innerHTML=`<span class="chip ${CAT_SLUG[c]}">${c} <span class="n">${n}</span></span>`;
+    b.onclick=()=>{ b.getAttribute('aria-pressed')==='true'?(state.cats.delete(c),b.setAttribute('aria-pressed','false')):(state.cats.add(c),b.setAttribute('aria-pressed','true')); renderGrid();};
+    box.appendChild(b);
+  });
+})();
+$('#q').addEventListener('input',e=>{state.q=e.target.value.toLowerCase().trim(); renderGrid();});
+
+function matchFilter(d){
+  if(state.role!=='Todos' && d.r!==state.role) return false;
+  if(state.cats.size && !state.cats.has(d.c)) return false;
+  if(state.q){ const hay=(d.o+' '+d.a+' '+d.c).toLowerCase(); if(!hay.includes(state.q)) return false; }
+  return true;
+}
+function renderGrid(){
+  const grid=$('#grid'); grid.innerHTML='';
+  const list=DATA.filter(matchFilter);
+  if(!list.length){ grid.appendChild(el('div','empty','Sin resultados. Prueba otra búsqueda o quita filtros.')); return; }
+  list.forEach(d=>{
+    const card=el('div','card');
+    const head=el('div','card-head');
+    const meta=el('div','card-meta');
+    meta.appendChild(el('span','role-tag',d.r));
+    const chip=el('span','chip '+CAT_SLUG[d.c],d.c);
+    meta.appendChild(chip);
+    head.appendChild(meta);
+    head.appendChild(el('p','card-q',d.o));
+    const rv=el('span','reveal'); rv.innerHTML='Ver respuesta estratégica <span class="arw">▾</span>';
+    head.appendChild(rv);
+    const ans=el('div','answer'); const ai=el('div','answer-in');
+    ai.appendChild(el('span','lbl','Respuesta CDI'));
+    ai.appendChild(el('div','txt',d.a));
+    const cp=el('button','copy'); cp.innerHTML='⧉ Copiar guion';
+    cp.onclick=(ev)=>{ev.stopPropagation(); copy(d.a);};
+    ai.appendChild(cp); ans.appendChild(ai);
+    card.appendChild(head); card.appendChild(ans);
+    head.onclick=()=>card.classList.toggle('open');
+    grid.appendChild(card);
+  });
+}
+function copy(t){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast('Guion copiado ✓')).catch(()=>toast('No se pudo copiar'));
+  } else { toast('Copia no disponible aquí'); }
+}
+renderGrid();
+
+/* ---------- MODE SWITCH ---------- */
+document.querySelectorAll('.mode-btn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.mode-btn').forEach(x=>x.setAttribute('aria-selected','false'));
+    b.setAttribute('aria-selected','true');
+    const train=b.dataset.mode==='train';
+    $('#lib').classList.toggle('off',train);
+    $('#train').classList.toggle('on',train);
+    if(train && !tstate.deck.length) buildDeck();
+    scrollTo({top:0,behavior:'smooth'});
+  };
+});
+
+/* ---------- TRAINING ---------- */
+const tstate={role:'Todos', cat:'', deck:[], i:0, revealed:false, dominadas:0, repasar:0, done:false};
+
+(function buildTRoles(){
+  const box=$('#troles');
+  ROLES.forEach(r=>{
+    const b=el('button','pill'); b.setAttribute('aria-pressed', r==='Todos'?'true':'false'); b.textContent=r;
+    b.onclick=()=>{tstate.role=r; [...box.querySelectorAll('.pill')].forEach(p=>p.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); buildDeck();};
+    box.appendChild(b);
+  });
+})();
+(function buildTCat(){
+  const sel=$('#tcat');
+  CATS.forEach(c=>{const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o);});
+  sel.onchange=()=>{tstate.cat=sel.value; buildDeck();};
+})();
+$('#restart').onclick=buildDeck;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildDeck(){
+  let pool=DATA.filter(d=>(tstate.role==='Todos'||d.r===tstate.role)&&(!tstate.cat||d.c===tstate.cat));
+  tstate.deck=shuffle(pool.map(d=>d)); tstate.i=0; tstate.revealed=false; tstate.dominadas=0; tstate.repasar=0; tstate.done=false;
+  renderStage();
+}
+function updateProgress(){
+  const total=tstate.deck.length, done=tstate.i;
+  $('#pcount').textContent=`${Math.min(done,total)} / ${total}`;
+  $('#pbar').style.width=total?`${(Math.min(done,total)/total)*100}%`:'0%';
+}
+function renderStage(){
+  const stage=$('#stage'); stage.innerHTML=''; updateProgress();
+  if(!tstate.deck.length){ stage.appendChild(el('div','empty','No hay objeciones con ese filtro.')); return; }
+  if(tstate.i>=tstate.deck.length){ renderDone(); return; }
+  const d=tstate.deck[tstate.i];
+
+  const prospect=el('div','bubble prospect');
+  const who=el('div','bub-who');
+  const av=el('div','ava p'); av.textContent='🧑';
+  who.appendChild(av);
+  const wt=document.createElement('div'); wt.innerHTML=`<b>Prospecto</b><br><small>Objeción · ${d.r}</small>`;
+  who.appendChild(wt);
+  prospect.appendChild(who);
+  const meta=el('div','card-meta'); meta.style.marginBottom='10px';
+  meta.appendChild(el('span','chip '+CAT_SLUG[d.c],d.c));
+  prospect.appendChild(meta);
+  prospect.appendChild(el('p','q-big','“'+d.o+'”'));
+  stage.appendChild(prospect);
+
+  if(!tstate.revealed){
+    const rp=el('div','reveal-panel');
+    const btn=el('button','btn btn-primary'); btn.innerHTML='Revelar respuesta CDI';
+    btn.onclick=reveal;
+    rp.appendChild(btn);
+    rp.appendChild(el('div','hint','Primero di tu respuesta en voz alta · atajo: barra espaciadora'));
+    stage.appendChild(rp);
+  } else {
+    const coach=el('div','coach-card');
+    const who2=el('div','bub-who');
+    const av2=el('div','ava c'); av2.textContent='🎯'; who2.appendChild(av2);
+    const wt2=document.createElement('div'); wt2.innerHTML=`<b>Tu respuesta</b><br><small>Guion estratégico CDI</small>`;
+    who2.appendChild(wt2);
+    coach.appendChild(who2);
+    coach.appendChild(el('div','coach-txt',d.a));
+    const cp=el('button','copy'); cp.style.marginTop='14px'; cp.innerHTML='⧉ Copiar guion';
+    cp.onclick=()=>copy(d.a); coach.appendChild(cp);
+    stage.appendChild(coach);
+
+    const rate=el('div','rate');
+    const g=el('button','btn btn-good'); g.innerHTML='✓ La dominé <span class="kbd">1</span>'; g.onclick=()=>next(true);
+    const ag=el('button','btn btn-again'); ag.innerHTML='↻ Repasar <span class="kbd">2</span>'; ag.onclick=()=>next(false);
+    rate.appendChild(g); rate.appendChild(ag);
+    stage.appendChild(rate);
+  }
+}
+function reveal(){ if(tstate.i>=tstate.deck.length) return; tstate.revealed=true; renderStage(); }
+function next(dominada){
+  if(dominada) tstate.dominadas++; else { tstate.repasar++; tstate.deck.push(tstate.deck[tstate.i]); }
+  tstate.i++; tstate.revealed=false; renderStage();
+}
+function renderDone(){
+  updateProgress();
+  const stage=$('#stage');
+  const d=el('div','done');
+  d.innerHTML=`<div class="big">🏆</div><h3>¡Sesión completada!</h3><p>Repasaste todas las objeciones del filtro seleccionado.</p>
+    <div class="score-row"><div><b>${tstate.dominadas}</b><span>Dominadas</span></div><div><b>${tstate.repasar}</b><span>Para repasar</span></div></div>`;
+  const btn=el('button','btn btn-primary'); btn.textContent='Entrenar de nuevo'; btn.onclick=buildDeck;
+  d.appendChild(btn); stage.appendChild(d);
+}
+document.addEventListener('keydown',e=>{
+  if(!$('#train').classList.contains('on')) return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(tstate.i>=tstate.deck.length) return;
+  if((e.code==='Space'||e.code==='Enter')&&!tstate.revealed){e.preventDefault(); reveal();}
+  else if(tstate.revealed&&e.key==='1'){next(true);}
+  else if(tstate.revealed&&e.key==='2'){next(false);}
+});
+</script>
+</body>
+</html>
